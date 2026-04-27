@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0020">
+<title>🎹 Baby Keyboard Fun!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@800;900&display=swap');
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg: #0d0020;
+  --glow-a: #a855f7;
+  --glow-b: #3b82f6;
+}
+
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--bg);
+  font-family:'Fredoka One',cursive;
+  user-select:none;-webkit-user-select:none;
+  touch-action:none;
+  cursor:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ── ANIMATED BG GRADIENT ── */
+#bg-gradient{
+  position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 40%,#2d0060 0%,transparent 70%),
+             radial-gradient(ellipse 60% 50% at 80% 20%,#003060 0%,transparent 70%),
+             radial-gradient(ellipse 70% 60% at 50% 90%,#1a004a 0%,#0d0020 80%);
+  animation:bg-shift 8s ease-in-out infinite alternate;
+}
+@keyframes bg-shift{
+  0%{filter:hue-rotate(0deg) brightness(1);}
+  100%{filter:hue-rotate(40deg) brightness(1.2);}
+}
+
+/* ── CANVAS ── */
+#canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+
+/* ── STARS ── */
+#stars{position:fixed;inset:0;z-index:1;pointer-events:none;}
+.star{
+  position:absolute;border-radius:50%;background:#fff;
+  animation:twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);
+}
+@keyframes twinkle{
+  0%,100%{opacity:.1;transform:scale(1);}
+  50%{opacity:.8;transform:scale(1.8);}
+}
+
+/* ── FLASH OVERLAY ── */
+#flash{
+  position:fixed;inset:0;z-index:99;pointer-events:none;
+  opacity:0;transition:opacity .05s;
+}
+#flash.on{opacity:.22;transition:opacity 0s;}
+
+/* ── RIPPLE OVERLAY ── */
+.ripple{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:5;
+  transform:translate(-50%,-50%) scale(0);
+  animation:ripple-out .7s ease-out forwards;
+}
+@keyframes ripple-out{
+  to{transform:translate(-50%,-50%) scale(8);opacity:0;}
+}
+
+/* ── MAIN STAGE ── */
+#stage{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:16px;
+}
+
+/* ── BIG CHARACTER ── */
+#big-char{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(140px,30vw,340px);
+  line-height:1;text-align:center;
+  color:#fff;
+  will-change:transform;
+  animation:idle-bob 3.2s ease-in-out infinite;
+  filter:drop-shadow(0 0 30px var(--glow-a)) drop-shadow(0 6px 0 rgba(0,0,0,.45));
+}
+@keyframes idle-bob{
+  0%,100%{transform:translateY(0) rotate(-1.5deg) scale(1);}
+  50%{transform:translateY(-14px) rotate(1.5deg) scale(1.03);}
+}
+@keyframes pop-in{
+  0%  {transform:scale(.2) rotate(-15deg);opacity:0;}
+  55% {transform:scale(1.35) rotate(5deg);opacity:1;}
+  75% {transform:scale(.92) rotate(-2deg);}
+  90% {transform:scale(1.04) rotate(1deg);}
+  100%{transform:scale(1) rotate(0deg);opacity:1;}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0) rotate(0deg);}
+  20%{transform:translateX(-12px) rotate(-4deg);}
+  40%{transform:translateX(12px) rotate(4deg);}
+  60%{transform:translateX(-8px) rotate(-2deg);}
+  80%{transform:translateX(8px) rotate(2deg);}
+}
+@keyframes spin-pop{
+  0%  {transform:scale(0) rotate(-360deg);opacity:0;}
+  60% {transform:scale(1.3) rotate(20deg);opacity:1;}
+  100%{transform:scale(1) rotate(0deg);opacity:1;}
+}
+.anim-pop  {animation:pop-in .45s cubic-bezier(.34,1.56,.64,1) forwards!important;}
+.anim-shake{animation:shake .4s ease-in-out forwards!important;}
+.anim-spin {animation:spin-pop .5s cubic-bezier(.34,1.56,.64,1) forwards!important;}
+
+/* ── WORD LABEL ── */
+#word-label{
+  font-family:'Nunito',sans-serif;font-weight:900;
+  font-size:clamp(18px,3vw,36px);
+  color:rgba(255,255,255,.75);
+  letter-spacing:3px;text-align:center;
+  min-height:46px;
+  text-shadow:0 2px 12px rgba(0,0,0,.4);
+  transition:opacity .15s;
+}
+
+/* ── COMBO STREAK ── */
+#combo{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(16px,2.5vw,28px);
+  color:rgba(255,255,255,.5);
+  letter-spacing:2px;
+  min-height:36px;
+  transition:all .2s;
+}
+#combo.fire{color:#FFE66D;text-shadow:0 0 20px #f97316;}
+
+/* ── THEME INDICATOR ── */
+#theme-badge{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  z-index:20;
+  font-family:'Nunito',sans-serif;font-weight:900;
+  font-size:clamp(12px,1.8vw,18px);
+  color:rgba(255,255,255,.45);
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);
+  padding:6px 20px;border-radius:100px;
+  backdrop-filter:blur(8px);
+  letter-spacing:2px;
+  pointer-events:none;
+  transition:opacity .4s;
+}
+
+/* ── SECRET EXIT INDICATOR ── */
+#exit-hint{
+  position:fixed;top:12px;right:12px;z-index:200;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,0);
+  transition:background .3s;
+  cursor:default;
+}
+#exit-progress{
+  position:fixed;top:8px;right:8px;z-index:201;
+  width:52px;height:52px;pointer-events:none;
+  opacity:0;transition:opacity .3s;
+}
+#exit-progress circle{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dasharray:145;stroke-dashoffset:145;
+  transform:rotate(-90deg);transform-origin:50% 50%;
+  transition:stroke-dashoffset .1s linear;
+}
+
+/* ── FLOATING ELEMENTS ── */
+.floater{
+  position:fixed;pointer-events:none;z-index:15;
+  animation:float-up var(--dur,1.4s) cubic-bezier(.22,1,.36,1) forwards;
+  will-change:transform,opacity;
+}
+@keyframes float-up{
+  0%  {transform:translateY(0) scale(.4) rotate(0deg);opacity:1;}
+  80% {opacity:1;}
+  100%{transform:translateY(var(--dy,-280px)) scale(1.5) rotate(var(--rot,30deg));opacity:0;}
+}
+
+/* ── FIREWORK BURST TEXT ── */
+.burst-word{
+  position:fixed;pointer-events:none;z-index:15;
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(22px,4vw,48px);
+  font-weight:900;
+  white-space:nowrap;
+  animation:burst-word-anim .9s ease-out forwards;
+}
+@keyframes burst-word-anim{
+  0%  {transform:translate(-50%,-50%) scale(0);opacity:1;}
+  40% {transform:translate(-50%,-50%) scale(1.2);}
+  100%{transform:translate(-50%,-120%) scale(.8);opacity:0;}
+}
+
+/* ── START SCREEN ── */
+#start{
+  position:fixed;inset:0;z-index:500;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:28px;
+  background:radial-gradient(ellipse at 50% 50%,#1e0050 0%,#0d0020 100%);
+  transition:opacity .7s ease,transform .7s ease;
+}
+#start.gone{opacity:0;transform:scale(1.08);pointer-events:none;}
+
+.start-emojis{font-size:clamp(28px,5.5vw,60px);letter-spacing:10px;animation:idle-bob 2.4s ease-in-out infinite;}
+
+#start-title{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(52px,11vw,130px);
+  color:#fff;text-align:center;line-height:1.05;
+  text-shadow:0 0 80px #a855f7,0 6px 0 rgba(0,0,0,.4);
+  animation:idle-bob 3s ease-in-out infinite;
+}
+
+.start-sub{
+  font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:clamp(14px,2.5vw,26px);
+  color:rgba(255,255,255,.55);text-align:center;
+}
+
+#play-btn{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(24px,4vw,48px);
+  color:#fff;
+  background:linear-gradient(135deg,#a855f7,#3b82f6,#06b6d4);
+  background-size:200% 200%;
+  animation:btn-gradient 3s ease infinite,pulse-shadow 2s ease-in-out infinite;
+  border:none;outline:none;
+  padding:22px 70px;border-radius:100px;
+  cursor:pointer;letter-spacing:1px;
+  transition:transform .15s;
+}
+#play-btn:hover{transform:scale(1.06);}
+#play-btn:active{transform:scale(.96);}
+@keyframes btn-gradient{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+@keyframes pulse-shadow{
+  0%,100%{box-shadow:0 8px 40px rgba(168,85,247,.5),0 0 0 4px rgba(255,255,255,.1);}
+  50%{box-shadow:0 8px 70px rgba(59,130,246,.7),0 0 0 10px rgba(255,255,255,.15);}
+}
+
+.start-features{
+  display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:600px;
+}
+.feat-chip{
+  font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:clamp(12px,1.8vw,16px);
+  color:rgba(255,255,255,.6);
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);
+  padding:7px 16px;border-radius:100px;
+  letter-spacing:1px;
+}
+
+/* ── THEME MODES ── */
+body.theme-ocean{--bg:#001830;}
+body.theme-forest{--bg:#001a05;}
+body.theme-candy {--bg:#1a0030;}
+body.theme-fire  {--bg:#1a0500;}
+
+/* ── MILESTONE BANNER ── */
+#milestone{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:300;pointer-events:none;
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(32px,7vw,90px);
+  color:#FFE66D;
+  text-shadow:0 0 60px #f97316,0 0 120px #f97316,0 6px 0 rgba(0,0,0,.4);
+  white-space:nowrap;text-align:center;
+  opacity:0;
+}
+#milestone.show{animation:milestone-pop 2.2s ease forwards;}
+@keyframes milestone-pop{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.3);}
+  15% {opacity:1;transform:translate(-50%,-50%) scale(1.2);}
+  25% {transform:translate(-50%,-50%) scale(.95);}
+  40%,70%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  100%{opacity:0;transform:translate(-50%,-60%) scale(.8);}
+}
+</style>
+</head>
+<body>
+
+<div id="bg-gradient"></div>
+<canvas id="canvas"></canvas>
+<div id="stars"></div>
+<div id="flash"></div>
+
+<!-- Secret exit hotzone -->
+<div id="exit-hint"></div>
+<svg id="exit-progress" viewBox="0 0 52 52">
+  <circle cx="26" cy="26" r="23"/>
+</svg>
+
+<!-- Theme badge -->
+<div id="theme-badge">🎹 BABY KEYBOARD FUN</div>
+
+<!-- Milestone banner -->
+<div id="milestone"></div>
+
+<!-- Main stage -->
+<div id="stage">
+  <div id="big-char">👶</div>
+  <div id="word-label">Press any key!</div>
+  <div id="combo"></div>
+</div>
+
+<!-- Start screen -->
+<div id="start">
+  <div class="start-emojis">🎹 🌈 ⭐ 🎉 🦄</div>
+  <div id="start-title">Baby<br>Keyboard<br>Fun!</div>
+  <div class="start-sub">Safe for babies · All keys blocked · Fullscreen play</div>
+  <button id="play-btn" onclick="startGame()">▶ Let's Play!</button>
+  <div class="start-features">
+    <span class="feat-chip">🔒 Parent-safe</span>
+    <span class="feat-chip">🎵 10 Sounds</span>
+    <span class="feat-chip">🌈 4 Themes</span>
+    <span class="feat-chip">⭐ Milestone Rewards</span>
+    <span class="feat-chip">📱 Touch Ready</span>
+    <span class="feat-chip">🎯 Works Offline</span>
+  </div>
+  <div class="start-sub" style="font-size:13px;opacity:.35;margin-top:4px;">
+    Secret exit: hover top-right corner 3 seconds
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════════════
+   SECURITY — Block ALL keyboard shortcuts & dangerous actions
+═══════════════════════════════════════════════════════════════ */
+const BLOCKED = new Set(['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12',
+  'Escape','Tab','ContextMenu','PrintScreen','ScrollLock','Pause','Insert','Delete',
+  'Home','End','PageUp','PageDown','NumLock','CapsLock']);
+
+['keydown','keyup','keypress'].forEach(ev =>
+  document.addEventListener(ev, e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (ev === 'keydown') { if (!gameStarted) startGame(); else handleKey(e); }
+  }, true)
+);
+document.addEventListener('contextmenu',  e => e.preventDefault(), true);
+document.addEventListener('mousedown',    e => { if (e.button === 1 || e.button === 2) e.preventDefault(); }, true);
+document.addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });
+document.addEventListener('visibilitychange', () => {
+  if (gameStarted && document.hidden) document.documentElement.requestFullscreen?.().catch(()=>{});
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   CANVAS PARTICLES
+═══════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+let particles = [];
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const SHAPES = ['circle','rect','triangle','star'];
+
+class Particle {
+  constructor(x, y, color, big = false) {
+    this.x = x; this.y = y; this.color = color;
+    const angle = Math.random() * Math.PI * 2;
+    const spd   = (big ? 6 : 3) + Math.random() * (big ? 14 : 9);
+    this.vx = Math.cos(angle) * spd;
+    this.vy = Math.sin(angle) * spd - (big ? 8 : 4);
+    this.r  = (big ? 7 : 4) + Math.random() * (big ? 12 : 8);
+    this.alpha = 1;
+    this.gravity = big ? .28 : .38;
+    this.shape = SHAPES[Math.floor(Math.random()*SHAPES.length)];
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotSpd = (Math.random()-.5)*.25;
+    this.trail = [];
+  }
+  update() {
+    this.trail.push({x:this.x, y:this.y, a:this.alpha*.3});
+    if (this.trail.length > 5) this.trail.shift();
+    this.vy += this.gravity;
+    this.x  += this.vx;
+    this.y  += this.vy;
+    this.alpha -= .016;
+    this.rot   += this.rotSpd;
+    this.vx    *= .99;
+  }
+  draw() {
+    ctx.save();
+    // Trail
+    this.trail.forEach(t => {
+      ctx.globalAlpha = Math.max(0, t.a * .4);
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, this.r*.4, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = Math.max(0, this.alpha);
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.fillStyle = this.color;
+    ctx.strokeStyle = 'rgba(255,255,255,.3)';
+    ctx.lineWidth = 1;
+    if (this.shape === 'circle') {
+      ctx.beginPath(); ctx.arc(0,0,this.r,0,Math.PI*2); ctx.fill();
+    } else if (this.shape === 'rect') {
+      ctx.fillRect(-this.r, -this.r*.5, this.r*2, this.r); ctx.strokeRect(-this.r,-this.r*.5,this.r*2,this.r);
+    } else if (this.shape === 'triangle') {
+      ctx.beginPath(); ctx.moveTo(0,-this.r); ctx.lineTo(this.r,this.r*.8); ctx.lineTo(-this.r,this.r*.8); ctx.closePath(); ctx.fill();
+    } else { // star
+      ctx.beginPath();
+      for (let i=0;i<5;i++){
+        const a=((i*72)-90)*(Math.PI/180);
+        const b=(((i*72)+36)-90)*(Math.PI/180);
+        if(i===0) ctx.moveTo(Math.cos(a)*this.r, Math.sin(a)*this.r);
+        else ctx.lineTo(Math.cos(a)*this.r, Math.sin(a)*this.r);
+        ctx.lineTo(Math.cos(b)*this.r*.45, Math.sin(b)*this.r*.45);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function burst(x, y, color, count=45, big=false) {
+  for(let i=0;i<count;i++) particles.push(new Particle(x,y,color,big));
+  // Second color ring
+  const c2 = COLORS[(COLORS.indexOf(color)+4) % COLORS.length];
+  for(let i=0;i<count*.5;i++) particles.push(new Particle(x,y,c2,big));
+}
+
+function renderLoop() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles = particles.filter(p => p.alpha > 0);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(renderLoop);
+}
+renderLoop();
+
+/* ═══════════════════════════════════════════════════════════════
+   BACKGROUND STARS
+═══════════════════════════════════════════════════════════════ */
+const starsDiv = document.getElementById('stars');
+for(let i=0;i<80;i++){
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = 1.5 + Math.random()*3;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:-${Math.random()*5}s;`;
+  starsDiv.appendChild(s);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AUDIO ENGINE — Pure Web Audio, zero files needed
+═══════════════════════════════════════════════════════════════ */
+let audioCtx;
+function getAudio() {
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, type='sine', dur=.45, detune=0) {
+  const a = getAudio();
+  const osc  = a.createOscillator();
+  const gain = a.createGain();
+  const filter = a.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = 3000;
+  osc.connect(filter); filter.connect(gain); gain.connect(a.destination);
+  osc.type = type; osc.detune.value = detune;
+  osc.frequency.setValueAtTime(freq, a.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(freq*1.4, a.currentTime+dur*.25);
+  gain.gain.setValueAtTime(.32, a.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, a.currentTime+dur);
+  osc.start(a.currentTime); osc.stop(a.currentTime+dur);
+}
+
+function playChime(base) {
+  [1,1.26,1.5,1.78,2].forEach((m,i) =>
+    setTimeout(()=>playTone(base*m,'sine',.55),i*65));
+}
+
+function playMajorChord(base) {
+  [1,1.25,1.5].forEach(m=>playTone(base*m,'triangle',.6,0));
+}
+
+function playBoing() {
+  const a = getAudio();
+  const osc = a.createOscillator();
+  const gain = a.createGain();
+  osc.connect(gain); gain.connect(a.destination);
+  osc.type='sine';
+  osc.frequency.setValueAtTime(160, a.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(700, a.currentTime+.18);
+  osc.frequency.exponentialRampToValueAtTime(220, a.currentTime+.55);
+  gain.gain.setValueAtTime(.42, a.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, a.currentTime+.55);
+  osc.start(); osc.stop(a.currentTime+.55);
+}
+
+function playDrum() {
+  const a = getAudio();
+  const osc = a.createOscillator();
+  const gain = a.createGain();
+  osc.connect(gain); gain.connect(a.destination);
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(100, a.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(22, a.currentTime+.18);
+  gain.gain.setValueAtTime(.55, a.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, a.currentTime+.2);
+  osc.start(); osc.stop(a.currentTime+.2);
+}
+
+function playLazer() {
+  const a = getAudio();
+  const osc = a.createOscillator();
+  const gain = a.createGain();
+  osc.connect(gain); gain.connect(a.destination);
+  osc.type='sawtooth';
+  osc.frequency.setValueAtTime(900, a.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(100, a.currentTime+.3);
+  gain.gain.setValueAtTime(.25, a.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, a.currentTime+.3);
+  osc.start(); osc.stop(a.currentTime+.3);
+}
+
+function playPop() {
+  const a = getAudio();
+  const osc = a.createOscillator();
+  const gain = a.createGain();
+  osc.connect(gain); gain.connect(a.destination);
+  osc.type='sine';
+  osc.frequency.setValueAtTime(440, a.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(880, a.currentTime+.06);
+  gain.gain.setValueAtTime(.4, a.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, a.currentTime+.1);
+  osc.start(); osc.stop(a.currentTime+.1);
+}
+
+function playWhoosh() {
+  const a = getAudio();
+  // Noise-ish whoosh
+  [1,1.5,2,3].forEach((m,i) => {
+    const osc = a.createOscillator();
+    const gain = a.createGain();
+    osc.connect(gain); gain.connect(a.destination);
+    osc.type='sawtooth';
+    osc.frequency.setValueAtTime(200*m, a.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(50*m, a.currentTime+.4);
+    gain.gain.setValueAtTime(.12, a.currentTime+i*.02);
+    gain.gain.exponentialRampToValueAtTime(.001, a.currentTime+.4);
+    osc.start(a.currentTime+i*.01); osc.stop(a.currentTime+.45);
+  });
+}
+
+function playMilestone() {
+  const a = getAudio();
+  const scale = [261,294,330,349,392,440,494,523];
+  scale.forEach((f,i) => {
+    setTimeout(()=>{
+      playTone(f,'sine',.5,0);
+      playTone(f*2,'triangle',.4,0);
+    },i*80);
+  });
+}
+
+const SOUND_FNS = [playChime, playBoing, playDrum, playLazer, playPop, playWhoosh, playMajorChord, playTone];
+
+const NOTES_MAJOR = [261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25,587.33,659.25,698.46,783.99,880.00,987.77,1046.50];
+
+function playSound(charCode) {
+  const idx = charCode % SOUND_FNS.length;
+  const fn  = SOUND_FNS[idx];
+  const freq = NOTES_MAJOR[charCode % NOTES_MAJOR.length];
+  if(fn === playTone) fn(freq,'triangle',.5);
+  else if(fn === playChime || fn === playMajorChord) fn(freq);
+  else fn();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DATA — Characters, themes, emojis
+═══════════════════════════════════════════════════════════════ */
+const COLORS=['#FF6B6B','#FFE66D','#4ECDC4','#A855F7','#F97316','#22C55E','#3B82F6','#EC4899',
+              '#F43F5E','#10B981','#8B5CF6','#F59E0B','#06B6D4','#84CC16','#FB7185','#34D399'];
+
+const EMOJIS_ALL=[
+  '🌈','⭐','🎉','🦄','🐻','🐸','🌸','🦋','🎈','🍭','🐬','🦊','🌺','🎀','🐙','🦁',
+  '🍦','🌟','🎵','🐥','🍕','🚀','🎮','🌻','🐠','🦩','🎪','🍓','🐳','🎭','🌙','💫',
+  '🐝','🦜','🐼','🍩','🌊','🦖','🎠','🌴','🐡','🦋','🎯','🍉','🦔','🐓','🌮','🎸',
+  '🦕','🐙','🍄','🌈','💎','🎺','🐢','🦌','🍀','🎻','🐋','🦑','🌵','🎷','🦁','🐯'
+];
+
+const LETTER_MAP={
+  a:'🐊 A',b:'🐻 B',c:'🐱 C',d:'🐶 D',e:'🦅 E',f:'🐸 F',g:'🦒 G',h:'🦛 H',
+  i:'🦋 I',j:'🦘 J',k:'🦁 K',l:'🦎 L',m:'🐒 M',n:'🐦 N',o:'🦉 O',p:'🐧 P',
+  q:'🦆 Q',r:'🐰 R',s:'🐍 S',t:'🐯 T',u:'🦄 U',v:'🦊 V',w:'🐺 W',x:'🦩 X',
+  y:'🐎 Y',z:'🦓 Z'
+};
+
+const NUM_MAP={'0':'0️⃣','1':'1️⃣','2':'2️⃣','3':'3️⃣','4':'4️⃣','5':'5️⃣','6':'6️⃣','7':'7️⃣','8':'8️⃣','9':'9️⃣'};
+
+const WORD_LABELS={
+  a:'Apple 🍎',b:'Ball 🏀',c:'Cat 🐱',d:'Dog 🐶',e:'Elephant 🐘',
+  f:'Frog 🐸',g:'Giraffe 🦒',h:'Horse 🐴',i:'Ice cream 🍦',j:'Jellyfish 🪼',
+  k:'Koala 🐨',l:'Lion 🦁',m:'Monkey 🐒',n:'Nest 🪺',o:'Octopus 🐙',
+  p:'Penguin 🐧',q:'Queen 👸',r:'Rainbow 🌈',s:'Star ⭐',t:'Tiger 🐯',
+  u:'Unicorn 🦄',v:'Violin 🎻',w:'Whale 🐳',x:'Xylophone 🎶',
+  y:'Yak 🐃',z:'Zebra 🦓',
+  ' ':'SPACE! 🚀','0':'Zero 0️⃣','1':'One 1️⃣','2':'Two 2️⃣','3':'Three 3️⃣',
+  '4':'Four 4️⃣','5':'Five 5️⃣','6':'Six 6️⃣','7':'Seven 7️⃣','8':'Eight 8️⃣','9':'Nine 9️⃣'
+};
+
+const ANIM_TYPES=['anim-pop','anim-shake','anim-spin'];
+
+const MILESTONES={
+  10:'🎉 10 Keys!',25:'⭐ 25 Keys!',50:'🔥 50 Keys!',
+  100:'🚀 100 Keys!!',200:'💎 200 Keys!!',500:'🏆 500 Keys!!!',
+};
+
+const THEMES=[
+  {name:'🌌 Space',   bg:'#0d0020',filter:'hue-rotate(0deg)'},
+  {name:'🌊 Ocean',   bg:'#001830',filter:'hue-rotate(200deg)'},
+  {name:'🌿 Forest',  bg:'#001a05',filter:'hue-rotate(100deg)'},
+  {name:'🍭 Candy',   bg:'#1a0030',filter:'hue-rotate(300deg)'},
+];
+
+const PRAISE=['WOW! 🤩','COOL! 😎','YAY! 🎉','NICE! ✨','FUN! 🎊','WOHOO!','SUPER! ⭐','BOOM! 💥','GREAT! 🌟'];
+
+/* ═══════════════════════════════════════════════════════════════
+   GAME STATE
+═══════════════════════════════════════════════════════════════ */
+let gameStarted  = false;
+let totalKeys    = 0;
+let streak       = 0;
+let streakTimer  = null;
+let colorIdx     = 0;
+let themeIdx     = 0;
+let lastKey      = '';
+
+const elChar    = document.getElementById('big-char');
+const elLabel   = document.getElementById('word-label');
+const elCombo   = document.getElementById('combo');
+const elTheme   = document.getElementById('theme-badge');
+const elMilestone = document.getElementById('milestone');
+const elFlash   = document.getElementById('flash');
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME ROTATION — every 20 keys auto-switches theme
+═══════════════════════════════════════════════════════════════ */
+function applyTheme(idx) {
+  const t = THEMES[idx % THEMES.length];
+  document.body.style.setProperty('--bg', t.bg);
+  document.getElementById('bg-gradient').style.filter = t.filter;
+  elTheme.textContent = t.name + '  ·  BABY KEYBOARD FUN';
+}
+applyTheme(0);
+
+/* ═══════════════════════════════════════════════════════════════
+   START
+═══════════════════════════════════════════════════════════════ */
+function startGame() {
+  getAudio();
+  document.getElementById('start').classList.add('gone');
+  gameStarted = true;
+  document.documentElement.requestFullscreen?.().catch(()=>{});
+  playChime(440);
+  // Welcome burst
+  setTimeout(() => {
+    burst(window.innerWidth/2, window.innerHeight/2, '#A855F7', 60, true);
+    burst(window.innerWidth*.2, window.innerHeight*.3, '#FFE66D', 30);
+    burst(window.innerWidth*.8, window.innerHeight*.6, '#4ECDC4', 30);
+  }, 300);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FLASH
+═══════════════════════════════════════════════════════════════ */
+function flash(color) {
+  elFlash.style.background = color;
+  elFlash.classList.add('on');
+  setTimeout(() => elFlash.classList.remove('on'), 90);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FLOATERS
+═══════════════════════════════════════════════════════════════ */
+function spawnFloater(content, x, y) {
+  const el = document.createElement('div');
+  el.className = 'floater';
+  el.textContent = content;
+  el.style.cssText = `
+    left:${x}px; top:${y}px;
+    font-size:${32+Math.random()*36}px;
+    --dur:${1.0+Math.random()*.6}s;
+    --dy:${-200-Math.random()*180}px;
+    --rot:${(Math.random()-.5)*50}deg;
+  `;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1800);
+}
+
+function spawnBurstWord(text, color, x, y) {
+  const el = document.createElement('div');
+  el.className = 'burst-word';
+  el.textContent = text;
+  el.style.cssText = `left:${x}px;top:${y}px;color:${color};text-shadow:0 0 20px ${color};`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RIPPLE
+═══════════════════════════════════════════════════════════════ */
+function ripple(x, y, color) {
+  const el = document.createElement('div');
+  el.className = 'ripple';
+  el.style.cssText = `left:${x}px;top:${y}px;width:80px;height:80px;background:${color}22;border:3px solid ${color}66;`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 800);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MILESTONE CHECK
+═══════════════════════════════════════════════════════════════ */
+function checkMilestone(n) {
+  if(MILESTONES[n]) {
+    elMilestone.textContent = MILESTONES[n];
+    elMilestone.classList.remove('show');
+    void elMilestone.offsetWidth;
+    elMilestone.classList.add('show');
+    playMilestone();
+    // Giant burst
+    for(let i=0;i<6;i++){
+      setTimeout(()=>{
+        burst(
+          Math.random()*window.innerWidth,
+          Math.random()*window.innerHeight*.7,
+          COLORS[Math.floor(Math.random()*COLORS.length)],
+          50, true
+        );
+      },i*150);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN KEY HANDLER
+═══════════════════════════════════════════════════════════════ */
+function handleKey(e) {
+  const raw = e.key;
+  const key = raw.toLowerCase();
+
+  // Ignore repeat unless it's a new distinct key
+  if(e.repeat && raw === lastKey) return;
+  lastKey = raw;
+
+  totalKeys++;
+  streak++;
+  clearTimeout(streakTimer);
+  streakTimer = setTimeout(()=>{ streak=0; elCombo.textContent=''; elCombo.classList.remove('fire'); }, 1200);
+
+  // Theme auto-rotate every 20 keys
+  if(totalKeys % 20 === 0) {
+    themeIdx++;
+    applyTheme(themeIdx);
+  }
+
+  checkMilestone(totalKeys);
+
+  const color  = COLORS[colorIdx % COLORS.length];
+  colorIdx++;
+
+  /* -- Display character -- */
+  let display = '';
+  if(LETTER_MAP[key])     display = LETTER_MAP[key];
+  else if(NUM_MAP[key])   display = NUM_MAP[key];
+  else if(key===' ')      display = '🚀';
+  else if(raw==='Enter')  display = '✅';
+  else if(raw==='Backspace') display = '⬅️';
+  else if(raw.startsWith('Arrow')) display = {ArrowLeft:'⬅️',ArrowRight:'➡️',ArrowUp:'⬆️',ArrowDown:'⬇️'}[raw]||'✨';
+  else display = raw.length===1 ? raw.toUpperCase() : '✨';
+
+  /* -- Word label -- */
+  const label = WORD_LABELS[key] || WORD_LABELS[raw] || '';
+  elLabel.textContent = label;
+
+  /* -- Update big char -- */
+  elChar.textContent = display;
+  elChar.style.color = color;
+  elChar.style.filter = `drop-shadow(0 0 30px ${color}) drop-shadow(0 6px 0 rgba(0,0,0,.45))`;
+
+  // Rotate animation type
+  const animClass = ANIM_TYPES[totalKeys % ANIM_TYPES.length];
+  elChar.className = '';
+  void elChar.offsetWidth;
+  elChar.className = animClass;
+
+  /* -- Combo display -- */
+  if(streak >= 5) {
+    const fire = streak >= 15;
+    elCombo.textContent = `🔥 ${streak} STREAK!`;
+    elCombo.classList.toggle('fire', fire);
+  } else {
+    elCombo.textContent = '';
+    elCombo.classList.remove('fire');
+  }
+
+  /* -- Screen flash -- */
+  flash(color);
+
+  /* -- Ripple from center -- */
+  ripple(window.innerWidth/2, window.innerHeight/2, color);
+
+  /* -- Particles -- */
+  const cx = window.innerWidth/2;
+  const cy = window.innerHeight/2;
+  const isBig = streak > 0 && streak % 10 === 0;
+  burst(cx, cy, color, isBig ? 70 : 45, isBig);
+
+  // Corner bursts on streak
+  if(streak > 0 && streak % 5 === 0) {
+    const corners = [[80,80],[window.innerWidth-80,80],[80,window.innerHeight-80],[window.innerWidth-80,window.innerHeight-80]];
+    corners.forEach((c,i) => setTimeout(()=>burst(c[0],c[1],COLORS[(colorIdx+i)%COLORS.length],20),i*40));
+  }
+
+  /* -- Floating emojis -- */
+  const count = Math.min(3 + Math.floor(streak/5), 8);
+  for(let i=0;i<count;i++){
+    setTimeout(()=>{
+      spawnFloater(
+        EMOJIS_ALL[Math.floor(Math.random()*EMOJIS_ALL.length)],
+        60 + Math.random()*(window.innerWidth-120),
+        80 + Math.random()*(window.innerHeight-160)
+      );
+    },i*70);
+  }
+
+  /* -- Praise word on high streak -- */
+  if(streak > 0 && streak % 8 === 0) {
+    const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    spawnBurstWord(praise, color, window.innerWidth*.5, window.innerHeight*.35);
+  }
+
+  /* -- Sound -- */
+  const code = raw.charCodeAt ? raw.charCodeAt(0) : 65;
+  playSound(code);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOUCH SUPPORT
+═══════════════════════════════════════════════════════════════ */
+document.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if(!gameStarted){ startGame(); return; }
+  // Each touch point triggers a key
+  Array.from(e.changedTouches).forEach(t => {
+    const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const k = alpha[Math.floor(Math.random()*alpha.length)];
+    handleKey({key:k, repeat:false, charCodeAt:(i)=>k.charCodeAt(i)});
+  });
+},{passive:false});
+
+/* ═══════════════════════════════════════════════════════════════
+   SECRET EXIT — hover top-right 3 seconds
+═══════════════════════════════════════════════════════════════ */
+let exitStart=null, exitRAF=null;
+const exitCircle = document.querySelector('#exit-progress circle');
+const exitProg   = document.getElementById('exit-progress');
+const EXIT_MS    = 3000;
+
+document.addEventListener('mousemove', e=>{
+  const inZone = e.clientX > window.innerWidth-80 && e.clientY < 80;
+  if(inZone){
+    if(!exitStart){ exitStart=Date.now(); exitProg.style.opacity='1'; animExit(); }
+  } else {
+    exitStart=null; exitProg.style.opacity='0';
+    exitCircle.style.strokeDashoffset='145';
+    cancelAnimationFrame(exitRAF);
+  }
+});
+
+function animExit(){
+  if(!exitStart) return;
+  const elapsed = Date.now()-exitStart;
+  const pct = Math.min(elapsed/EXIT_MS,1);
+  exitCircle.style.strokeDashoffset = 145-(145*pct);
+  if(pct>=1){
+    document.exitFullscreen?.();
+    exitStart=null; exitProg.style.opacity='0';
+    exitCircle.style.strokeDashoffset='145';
+    return;
+  }
+  exitRAF=requestAnimationFrame(animExit);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PLAY BUTTON
+═══════════════════════════════════════════════════════════════ */
+document.getElementById('play-btn').addEventListener('click', startGame);
+</script>
+</body>
+</html>

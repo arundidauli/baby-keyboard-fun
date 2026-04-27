@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Baby Keyboard Fun is a colorful fullscreen baby keyboard web app with safe key blocking, touch-friendly play, sounds, themes, and offline-friendly interaction for mobile and desktop.">
+  <meta name="keywords" content="baby keyboard, kids keyboard game, toddler keyboard app, fullscreen keyboard toy, baby learning app, touch keyboard game, offline kids game">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Baby Keyboard Fun">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="application-name" content="Baby Keyboard Fun">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Baby Keyboard Fun">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0d0020">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Baby Keyboard Fun">
+  <meta property="og:description" content="A fullscreen baby keyboard toy with colorful visuals, sounds, blocked keys, touch support, and offline-friendly play.">
+  <meta property="og:site_name" content="Baby Keyboard Fun">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Baby Keyboard Fun">
+  <meta name="twitter:description" content="A touch-friendly fullscreen baby keyboard toy for phones, tablets, and desktop.">
+  <title>Baby Keyboard Fun | Fullscreen Baby Keyboard for Mobile and Desktop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Baby Keyboard Fun",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and a modern browser",
+      "description": "A fullscreen baby keyboard web app for mobile and desktop with touch input, playful sounds, colorful animations, and blocked key behavior.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="bg-gradient"></div>
+  <canvas id="canvas"></canvas>
+  <div id="stars"></div>
+  <div id="flash"></div>
+
+  <div id="exit-hint" aria-hidden="true"></div>
+  <svg id="exit-progress" viewBox="0 0 52 52" aria-hidden="true">
+    <circle cx="26" cy="26" r="23"></circle>
+  </svg>
+
+  <div id="theme-badge">🎹 BABY KEYBOARD FUN</div>
+  <div id="milestone" aria-live="polite"></div>
+
+  <main id="stage" aria-label="Baby Keyboard Fun play area">
+    <div id="big-char">👶</div>
+    <div id="word-label">Press any key!</div>
+    <div id="combo" aria-live="polite"></div>
+  </main>
+
+  <section id="start" aria-labelledby="start-title">
+    <div class="start-emojis">🎹 🌈 ⭐ 🎉 🦄</div>
+    <h1 id="start-title">Baby<br>Keyboard<br>Fun!</h1>
+    <p class="start-sub">Safe for babies · All keys blocked · Fullscreen play</p>
+    <p class="seo-copy">Baby Keyboard Fun is a touch-friendly baby keyboard toy designed for phones, tablets, and desktop browsers with colorful feedback, playful sounds, and offline-friendly fullscreen interaction.</p>
+    <button id="play-btn" type="button">▶ Let's Play!</button>
+    <div class="start-features">
+      <span class="feat-chip">🔒 Parent-safe</span>
+      <span class="feat-chip">🎵 10 Sounds</span>
+      <span class="feat-chip">🌈 4 Themes</span>
+      <span class="feat-chip">⭐ Milestone Rewards</span>
+      <span class="feat-chip">📱 Touch Ready</span>
+      <span class="feat-chip">🎯 Works Offline</span>
+    </div>
+    <p class="start-sub start-hint">Secret exit: hover top-right corner 3 seconds</p>
+  </section>
+
+  <noscript>
+    <p class="noscript-message">Baby Keyboard Fun needs JavaScript enabled to run the fullscreen keyboard experience.</p>
+  </noscript>
+
+  <script src="./script.js"></script>
+</body>
+</html>
