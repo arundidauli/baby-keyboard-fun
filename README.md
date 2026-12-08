@@ -60,3 +60,6 @@ node --check script.js
 ## Suggested GitHub Topics
 
 `baby-keyboard`, `kids-app`, `toddler-game`, `mobile-web`, `fullscreen`, `vanilla-js`, `static-site`
+
+---
+**Author & Keywords:** Arun Kumar (`aruninf`) · `arunandroid` · `androidarun` · `arun android` · `arundidauli` · `android arun` · `arun kumar`
